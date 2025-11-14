@@ -2,57 +2,59 @@
   <head>
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   </head>
+
   <body>
     <a-scene xr-mode-ui="enabled: true"
-             webxr="optionalFeatures: [local-floor]"
-             renderer="colorManagement: true">
+             webxr="optionalFeatures: [local-floor]">
 
-      <!-- FLOOR -->
-      <a-plane rotation="-90 0 0" width="10" height="10" color="#8BC34A"></a-plane>
+      <!-- Floor -->
+      <a-plane rotation="-90 0 0" width="10" height="10" color="#7BC8A4"></a-plane>
 
-      <!-- THE BALL -->
-      <a-sphere id="ball" position="0 1.2 -1.5" radius="0.20"
-                color="orange" grabbable></a-sphere>
+      <!-- Ball -->
+      <a-sphere id="ball"
+                position="0 1 -1.5"
+                radius="0.2"
+                color="orange"
+                grabbable></a-sphere>
 
-      <!-- RIGHT CONTROLLER -->
-      <a-entity id="rightController"
-                tracked-controls-webxr="hand: right; model: true"
-                grabber></a-entity>
+      <!-- Right Touch Controller -->
+      <a-entity id="rightHand"
+        oculus-touch-controls="hand: right"
+        grabber>
+      </a-entity>
 
-      <!-- LEFT CONTROLLER -->
-      <a-entity id="leftController"
-                tracked-controls-webxr="hand: left; model: true"
-                grabber></a-entity>
+      <!-- Left Touch Controller -->
+      <a-entity id="leftHand"
+        oculus-touch-controls="hand: left"
+        grabber>
+      </a-entity>
 
       <script>
+        // Makes controller able to pick up objects
         AFRAME.registerComponent('grabber', {
           init: function () {
-            const el = this.el;
+            const controller = this.el;
             let held = null;
 
-            el.addEventListener('triggerdown', () => {
+            controller.addEventListener('triggerdown', () => {
               if (held) return;
 
-              const grabbables = document.querySelectorAll('[grabbable]');
+              const objs = document.querySelectorAll('[grabbable]');
               const handPos = new THREE.Vector3();
               const objPos = new THREE.Vector3();
+              controller.object3D.getWorldPosition(handPos);
 
-              el.object3D.getWorldPosition(handPos);
-
-              grabbables.forEach(obj => {
+              objs.forEach(obj => {
                 obj.object3D.getWorldPosition(objPos);
-
                 if (handPos.distanceTo(objPos) < 0.3) {
                   held = obj;
-                  el.object3D.attach(obj.object3D);
+                  controller.object3D.attach(obj.object3D);
                 }
               });
             });
 
-            el.addEventListener('triggerup', () => {
+            controller.addEventListener('triggerup', () => {
               if (!held) return;
-
-              // release into scene
               document.querySelector('a-scene').object3D.attach(held.object3D);
               held = null;
             });
@@ -61,6 +63,7 @@
 
         AFRAME.registerComponent('grabbable', {});
       </script>
+
     </a-scene>
   </body>
 </html>
